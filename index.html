@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hormuz Cascade | Aieutics</title>
+<link href="https://fonts.googleapis.com/css2?family=Alice&family=Almarai:wght@300;400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --dark: #1a1a1a;
+  --light: #fafafa;
+  --grey: #6b6b6b;
+  --grey-light: #e5e5e5;
+  --grey-dark: #2a2a2a;
+  --orange: #FF5F1F;
+  --orange-glow: rgba(255, 95, 31, 0.25);
+  --orange-soft: #FFE0D0;
+  --orange-vsoft: #FFF3EC;
+  --green: #5a9a6e;
+  --blue: #5a8a9e;
+  --red-muted: #c45c5c;
+  --font-heading: 'Alice', Georgia, serif;
+  --font-body: 'Almarai', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--dark);
+  color: var(--light);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ── */
+.page-header {
+  text-align: center;
+  padding: 80px 24px 40px;
+  max-width: 800px;
+  margin: 0 auto;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards;
+}
+
+.page-header h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  margin-bottom: 16px;
+  color: var(--light);
+}
+
+.page-header h1 span {
+  color: var(--orange);
+}
+
+.page-header .subtitle {
+  font-size: 17px;
+  color: var(--grey);
+  max-width: 600px;
+  margin: 0 auto 12px;
+  font-weight: 300;
+}
+
+.page-header .dateline {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--grey);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── CASCADE CONTAINER ── */
+.cascade {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 24px 80px;
+  position: relative;
+}
+
+/* ── FLOW CONNECTOR LINES ── */
+.connector {
+  width: 2px;
+  margin: 0 auto;
+  position: relative;
+  overflow: visible;
+}
+
+.connector-line {
+  height: 48px;
+  width: 2px;
+  margin: 0 auto;
+  background: linear-gradient(to bottom, var(--orange) 50%, transparent 50%);
+  background-size: 2px 8px;
+  animation: flowDown 0.6s linear infinite;
+  opacity: 0.5;
+}
+
+.connector-line.short { height: 32px; }
+
+@keyframes flowDown {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 8px; }
+}
+
+/* ── NODE CARDS ── */
+.node {
+  position: relative;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.node.visible {
+  animation: fadeUp 0.5s ease forwards;
+}
+
+.node-card {
+  background: var(--grey-dark);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: all 0.25s ease;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.node-card:hover {
+  border-color: var(--orange);
+  box-shadow: 0 0 24px var(--orange-glow);
+  transform: translateY(-2px);
+}
+
+.node.active .node-card {
+  border-color: var(--orange);
+  box-shadow: 0 0 32px var(--orange-glow);
+}
+
+.node-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: rgba(255, 95, 31, 0.1);
+}
+
+.node-content { flex: 1; min-width: 0; }
+
+.node-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 4px;
+}
+
+.node-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  margin-bottom: 4px;
+  color: var(--light);
+}
+
+.node-stat {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--orange);
+  font-weight: 500;
+}
+
+.node-stat-secondary {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--grey);
+  margin-top: 2px;
+}
+
+.node-chevron {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--grey);
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.node.active .node-chevron {
+  transform: rotate(180deg);
+  color: var(--orange);
+}
+
+/* ── INFLATION CHANNELS FAN-OUT ── */
+.channels-cluster {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+
+.channel-card {
+  background: var(--grey-dark);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 16px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.channel-card.visible {
+  animation: fadeUp 0.4s ease forwards;
+}
+
+.channel-card:hover {
+  border-color: var(--orange);
+  box-shadow: 0 0 20px var(--orange-glow);
+  transform: translateY(-2px);
+}
+
+.channel-card.active {
+  border-color: var(--orange);
+  box-shadow: 0 0 24px var(--orange-glow);
+}
+
+.channel-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.channel-name {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: var(--light);
+  line-height: 1.3;
+}
+
+.channel-stat {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--orange);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* ── FAN LINES ── */
+.fan-lines {
+  height: 40px;
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.fan-lines svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fan-line {
+  stroke: var(--orange);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.4;
+  animation: flowDown 0.6s linear infinite;
+}
+
+/* ── DRILL-DOWN PANEL ── */
+.drill-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.45s ease, opacity 0.35s ease;
+  opacity: 0;
+}
+
+.drill-panel.open {
+  opacity: 1;
+}
+
+.drill-inner {
+  background: #222;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 28px;
+  margin: 12px auto 0;
+  max-width: 640px;
+}
+
+.channel-drill .drill-inner {
+  max-width: 900px;
+}
+
+.drill-section {
+  margin-bottom: 20px;
+}
+
+.drill-section:last-child { margin-bottom: 0; }
+
+.drill-section-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 10px;
+}
+
+.drill-text {
+  font-size: 14px;
+  color: #ccc;
+  line-height: 1.7;
+}
+
+.drill-text strong { color: var(--orange); font-weight: 500; }
+
+/* ── DATA TABLES ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--grey);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-weight: 500;
+}
+
+.data-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: #ccc;
+  vertical-align: top;
+}
+
+.data-table td:first-child { color: var(--light); font-weight: 400; }
+
+.data-table .highlight { color: var(--orange); font-family: var(--font-mono); font-weight: 500; }
+
+/* ── SCENARIO BARS ── */
+.scenario-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.scenario-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  width: 70px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.scenario-label.best { color: var(--green); }
+.scenario-label.base { color: var(--blue); }
+.scenario-label.worst { color: var(--red-muted); }
+
+.scenario-bar {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.scenario-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.scenario-fill.best { background: var(--green); }
+.scenario-fill.base { background: var(--blue); }
+.scenario-fill.worst { background: var(--red-muted); }
+
+.scenario-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #aaa;
+  width: 120px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+/* ── WATCH LIST ── */
+.watch-list {
+  list-style: none;
+  padding: 0;
+}
+
+.watch-list li {
+  font-size: 13px;
+  color: #bbb;
+  padding: 4px 0;
+  padding-left: 16px;
+  position: relative;
+}
+
+.watch-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  opacity: 0.6;
+}
+
+/* ── FOOTER ── */
+.page-footer {
+  text-align: center;
+  padding: 40px 24px 60px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.page-footer img {
+  height: 28px;
+  opacity: 0.5;
+  margin-bottom: 12px;
+  filter: brightness(0) invert(1);
+}
+
+.page-footer .source-note {
+  font-size: 12px;
+  color: var(--grey);
+  line-height: 1.6;
+}
+
+/* ── VIEW TOGGLE ── */
+.view-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin: 0 auto 8px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  width: fit-content;
+  overflow: hidden;
+}
+.toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--grey);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 10px 24px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.toggle-btn:hover { color: var(--light); }
+.toggle-btn.active {
+  background: var(--orange);
+  color: var(--light);
+}
+
+/* ── NETWORK VIEW ── */
+.network-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px 8px;
+}
+#network-svg {
+  width: 100%;
+  display: block;
+}
+.network-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--grey);
+  font-family: var(--font-mono);
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+.net-node-group { cursor: pointer; }
+.net-node-group circle {
+  transition: all 0.2s ease;
+}
+.net-node-group:hover circle.node-circle {
+  filter: drop-shadow(0 0 10px rgba(255,95,31,0.5));
+}
+.net-edge {
+  transition: opacity 0.2s ease, stroke-width 0.2s ease;
+}
+#network-drill-wrap {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 24px 60px;
+}
+.network-drill-panel {
+  background: #222;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 28px;
+  display: none;
+}
+.network-drill-panel.open { display: block; }
+.network-drill-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.network-drill-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.network-drill-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  color: var(--light);
+  margin-bottom: 4px;
+}
+.network-drill-stat {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--orange);
+}
+.network-connections {
+  margin-bottom: 20px;
+}
+.network-connections-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 10px;
+}
+.connection-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.connection-tag {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(255,95,31,0.1);
+  border: 1px solid rgba(255,95,31,0.2);
+  color: #ccc;
+  font-family: var(--font-mono);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .channels-cluster {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .node-card { padding: 18px 20px; gap: 14px; }
+  .node-title { font-size: 17px; }
+  .drill-inner { padding: 20px; }
+  .data-table { font-size: 12px; }
+  .data-table th, .data-table td { padding: 6px 8px; }
+  .scenario-value { width: 90px; font-size: 11px; }
+  .fan-lines { display: none; }
+}
+
+@media (max-width: 480px) {
+  .channels-cluster {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .page-header { padding: 48px 16px 24px; }
+  .cascade { padding: 12px 16px 60px; }
+  .node-icon { width: 40px; height: 40px; font-size: 18px; }
+  .channel-card { padding: 12px 10px; }
+}
+
+@media (max-width: 600px) {
+  #network-svg { min-height: 400px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="page-header">
+  <p class="dateline">February 28, 2026 onwards</p>
+  <h1>The <span>Hormuz</span> Cascade</h1>
+  <p class="subtitle">How a $126 per barrel oil spike reshapes the global economy through eight compounding transmission channels.</p>
+</header>
+
+<div class="view-toggle">
+  <button class="toggle-btn" id="btn-cascade" onclick="setView('cascade')">Cascade</button>
+  <button class="toggle-btn active" id="btn-network" onclick="setView('network')">Network</button>
+</div>
+
+<!-- ── CASCADE ── -->
+<main class="cascade" id="cascade" style="display:none">
+
+  <!-- NODE 1: OIL SHOCK -->
+  <div class="node" data-node="oil" onclick="togglePanel('oil')">
+    <div class="node-card">
+      <div class="node-icon">&#9981;</div>
+      <div class="node-content">
+        <div class="node-label">Trigger</div>
+        <div class="node-title">Oil shock</div>
+        <div class="node-stat">$126 per barrel Brent (+73%)</div>
+        <div class="node-stat-secondary">Largest supply disruption in global oil market history</div>
+      </div>
+      <svg class="node-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+    </div>
+  </div>
+  <div class="drill-panel" id="panel-oil">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">What happened</div>
+        <p class="drill-text">The February 28, 2026 US-Iran conflict simultaneously disrupted both the Strait of Hormuz and Red Sea corridors for the first time in modern history. Hormuz transits collapsed from <strong>129 per day to 4 per day</strong>. The strait normally carries 20 million barrels/day (~20% of global consumption), ~20% of global liquefied natural gas, and over 40% of global polyethylene exports.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">The insurance mechanism</div>
+        <p class="drill-text">Insurance closed the strait before the military did. Seven of twelve Protection and Indemnity Clubs issued 72-hour cancellation notices. War risk premiums surged from 0.15% to <strong>over 1.0% of vessel value</strong>. For a Very Large Crude Carrier valued at $138 million, that is $10-14 million per voyage. Replacement rates hit ~$30,000/week vs. previous $25,000/year: a <strong>60x increase</strong>.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Pipeline bypass capacity</div>
+        <p class="drill-text">Saudi East-West Pipeline: 5-7 million barrels per day. UAE ADCOP: 1.5-1.8 million barrels per day. Combined: only <strong>20-35% of pre-disruption flows</strong>. For liquefied natural gas, no pipeline alternative exists. Qatar's ~80 million tonnes/year of liquefied natural gas production is simply stranded.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Asia: the most exposed importers</div>
+        <table class="data-table">
+          <thead><tr><th>Country</th><th>Energy import dependence</th><th>Crude via Hormuz</th><th>Strategic reserves</th></tr></thead>
+          <tbody>
+            <tr><td>Japan</td><td class="highlight">~87%</td><td>~80%</td><td>254 days</td></tr>
+            <tr><td>South Korea</td><td class="highlight">~92%</td><td>~68%</td><td>210 days</td></tr>
+            <tr><td>India</td><td class="highlight">82% oil</td><td>~53%</td><td>~67 days</td></tr>
+            <tr><td>China</td><td class="highlight">~15% crude via Hormuz</td><td>Coal-heavy — partially insulated</td><td>~90 days</td></tr>
+          </tbody>
+        </table>
+        <p class="drill-text" style="margin-top:10px">Japan and South Korea hold large strategic reserves but both are physically incapable of sourcing replacement volumes at scale. India is the most exposed major emerging economy: 82% oil import dependence with shallower reserves and a more import-intensive inflation profile.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-line"></div>
+
+  <!-- FAN-OUT LINES (TOP) -->
+  <div class="fan-lines" id="fan-top">
+    <svg viewBox="0 0 900 40" preserveAspectRatio="none">
+      <line class="fan-line" x1="450" y1="0" x2="90" y2="40"/>
+      <line class="fan-line" x1="450" y1="0" x2="270" y2="40"/>
+      <line class="fan-line" x1="450" y1="0" x2="450" y2="40"/>
+      <line class="fan-line" x1="450" y1="0" x2="630" y2="40"/>
+      <line class="fan-line" x1="450" y1="0" x2="810" y2="40"/>
+    </svg>
+  </div>
+
+  <!-- NODE 2: FIVE INFLATION CHANNELS -->
+  <div class="channels-cluster" id="channels">
+    <div class="channel-card" data-channel="energy" onclick="togglePanel('ch-energy')">
+      <div class="channel-icon">&#9889;</div>
+      <div class="channel-name">Direct energy costs</div>
+      <div class="channel-stat">+1.5–4.5 percentage points Consumer Price Index across G7 within 3–9 months</div>
+    </div>
+    <div class="channel-card" data-channel="shipping" onclick="togglePanel('ch-shipping')">
+      <div class="channel-icon">&#128674;</div>
+      <div class="channel-name">Shipping and logistics</div>
+      <div class="channel-stat">Container rates +150%</div>
+    </div>
+    <div class="channel-card" data-channel="semi" onclick="togglePanel('ch-semi')">
+      <div class="channel-icon">&#128204;</div>
+      <div class="channel-name">Semi&shy;conductor supply</div>
+      <div class="channel-stat">Samsung helium disruption</div>
+    </div>
+    <div class="channel-card" data-channel="petrochem" onclick="togglePanel('ch-petrochem')">
+      <div class="channel-icon">&#9878;</div>
+      <div class="channel-name">Petro&shy;chemical to goods</div>
+      <div class="channel-stat">Polymer prices +40%</div>
+    </div>
+    <div class="channel-card" data-channel="fertiliser" onclick="togglePanel('ch-fertiliser')">
+      <div class="channel-icon">&#127806;</div>
+      <div class="channel-name">Fertiliser to food</div>
+      <div class="channel-stat">Urea +43%. 30% of world supply offline.</div>
+    </div>
+  </div>
+
+  <!-- CHANNELS DRILL-DOWN (shared panel below cluster) -->
+  <div class="drill-panel channel-drill" id="panel-ch-energy">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Channel 1: Direct energy costs</div>
+        <p class="drill-text">Oil-to-gasoline, electricity, and heating pass-through within <strong>1-3 months</strong>. A 10% increase in global oil prices raises domestic Consumer Price Index by approximately 0.4 percentage points on impact (International Monetary Fund WP/17/196). Applied to the current ~73% oil price increase, this implies a theoretical peak Consumer Price Index impact of <strong>~2.9 percentage points</strong>. When pre-existing inflation exceeds 4%, the wage pass-through elasticity quadruples.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Country-level inflation estimates</div>
+        <table class="data-table">
+          <thead><tr><th>Economy</th><th>Peak Consumer Price Index addition</th><th>Timeline</th><th>Key driver</th></tr></thead>
+          <tbody>
+            <tr><td>US</td><td class="highlight">+1.5-2.5 pp</td><td>3-6 months</td><td>Oil (gasoline), goods via shipping</td></tr>
+            <tr><td>Euro area</td><td class="highlight">+2.0-3.5 pp</td><td>3-9 months</td><td>Gas + oil double exposure</td></tr>
+            <tr><td>UK</td><td class="highlight">+2.5-4.0 pp</td><td>3-9 months</td><td>Gas-dependent, shipping-exposed</td></tr>
+            <tr><td>Japan</td><td class="highlight">+1.5-2.5 pp</td><td>4-8 months</td><td>Oil import dependence</td></tr>
+            <tr><td>South Korea</td><td class="highlight">+2.0-3.5 pp</td><td>3-8 months</td><td>Energy + petrochemical feedstock</td></tr>
+            <tr><td>India</td><td class="highlight">+2.5-4.5 pp</td><td>2-6 months</td><td>Oil + food, less insulated</td></tr>
+            <tr><td>China</td><td class="highlight">+1.0-2.0 pp</td><td>3-8 months</td><td>Coal-heavy, partially insulated</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="drill-panel channel-drill" id="panel-ch-shipping">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Channel 2: Shipping and logistics</div>
+        <p class="drill-text">Asia-to-US West Coast rates jumped from $1,800-2,200/forty-foot equivalent unit to above <strong>$4,500/forty-foot equivalent unit</strong>. CMA CGM imposed a $4,000 emergency surcharge per 40-foot container. War risk insurance premiums surged from ~0.2% to as much as 1% of vessel value. ~170 containerships (~450,000 twenty-foot equivalent units) were trapped inside the Persian Gulf. During the 2024 Red Sea disruption alone, shipping disruptions added <strong>0.7 percentage points to global core goods inflation</strong>. The Hormuz disruption is fundamentally larger in scale.</p>
+      </div>
+    </div>
+  </div>
+  <div class="drill-panel channel-drill" id="panel-ch-semi">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Channel 3: Semiconductor supply constraint</div>
+        <p class="drill-text">Samsung Electronics is uniquely vulnerable to helium supply disruption from Qatar's force majeure. South Korean petrochemical producers have cut run rates by <strong>up to 50%</strong>. Japan sources ~42% of naphtha from the Middle East for petrochemical feedstock. Unlike 2021-2022 where energy and chip shortages were sequential, simultaneous activation compounds through low substitutability, low inventories, and network dependencies.</p>
+      </div>
+    </div>
+  </div>
+  <div class="drill-panel channel-drill" id="panel-ch-petrochem">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Channel 4: Petrochemical to goods inflation</div>
+        <p class="drill-text"><strong>84% of Middle East polyethylene capacity</strong> depends on Hormuz for export. The Middle East accounts for over 40% of global polyethylene exports. Polymer prices for polyethylene, polypropylene, and polyethylene terephthalate have risen over 40% in under two weeks. Dow Chemical doubled planned polyethylene price increases. This feeds directly into food packaging, medical supplies, and consumer goods.</p>
+      </div>
+    </div>
+  </div>
+  <div class="drill-panel channel-drill" id="panel-ch-fertiliser">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Channel 5: Fertiliser to food inflation</div>
+        <p class="drill-text">Around <strong>30% of exportable urea supply</strong> is currently unavailable to the market. Global benchmark urea prices have surged from ~$475 to ~$680/mt (+43%) — visible across the Middle East, Black Sea, and US Gulf Coast markets simultaneously. Natural gas accounts for over 70% of ammonia production cost. European Title Transfer Facility gas has risen from ~&euro;32 to ~&euro;52/MWh, repeating the 2022 pattern of European fertiliser plant curtailments (BASF, Yara, OCI all cut production in 2022; the same pressures are now re-activating). The price shock is most acute in South Asia and Sub-Saharan Africa, where subsidised fertiliser programmes lack the fiscal headroom to buffer the increase. The full food price impact arrives in <strong>late 2026 or early 2027</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAN-IN LINES (BOTTOM) -->
+  <div class="fan-lines" id="fan-bottom">
+    <svg viewBox="0 0 900 40" preserveAspectRatio="none">
+      <line class="fan-line" x1="90" y1="0" x2="450" y2="40"/>
+      <line class="fan-line" x1="270" y1="0" x2="450" y2="40"/>
+      <line class="fan-line" x1="450" y1="0" x2="450" y2="40"/>
+      <line class="fan-line" x1="630" y1="0" x2="450" y2="40"/>
+      <line class="fan-line" x1="810" y1="0" x2="450" y2="40"/>
+    </svg>
+  </div>
+
+  <div class="connector-line short"></div>
+
+  <!-- NODE 3: CONSUMER SQUEEZE -->
+  <div class="node" data-node="consumer" onclick="togglePanel('consumer')">
+    <div class="node-card">
+      <div class="node-icon">&#128176;</div>
+      <div class="node-content">
+        <div class="node-label">Demand shock</div>
+        <div class="node-title">Consumer squeeze</div>
+        <div class="node-stat">US 53.3 · EU -16.3 · Germany -24.7 — all at multi-year lows</div>
+        <div class="node-stat-secondary">EU confidence fell 4.0 points in March (sharpest on record). US savings depleted.</div>
+      </div>
+      <svg class="node-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+    </div>
+  </div>
+  <div class="drill-panel" id="panel-consumer">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">US consumer fragility</div>
+        <p class="drill-text">US credit card debt: <strong>$1.28 trillion</strong> (highest on record, up 66% from pandemic trough). Total household debt: $18.8 trillion. Average credit card annual percentage rates: 21-23%. Only 19% of Americans increased emergency savings in 2025. The lowest income quintile spends approximately <strong>21% of after-tax income on energy</strong> vs. ~5-6% for the highest quintile.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">European consumer and energy stress</div>
+        <p class="drill-text">EU Commission consumer confidence: <strong>-16.3</strong> in March 2026 — a 4.0-point single-month fall described as one of the sharpest on record. GfK German Consumer Climate: <strong>-24.7</strong>, with the propensity-to-save index at a record <strong>18.9</strong> (households hoarding cash rather than spending). Eurozone Purchasing Managers' Index fell to 50.5 in March — barely above stagnation, with Germany already in its third consecutive year of contraction. EU gas storage stands at <strong>28.4%</strong> (Netherlands critical at 6%, Germany at 22.3%) — leaving the continent doubly exposed to both the energy price shock and supply risk.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Scenarios: US real consumer spending</div>
+        <div class="scenario-row">
+          <span class="scenario-label best">Best</span>
+          <div class="scenario-bar"><div class="scenario-fill best" style="width:25%"></div></div>
+          <span class="scenario-value">Slows 0.5-1.0 pp</span>
+        </div>
+        <div class="scenario-row">
+          <span class="scenario-label base">Base</span>
+          <div class="scenario-bar"><div class="scenario-fill base" style="width:55%"></div></div>
+          <span class="scenario-value">-0.5% to +0.5%</span>
+        </div>
+        <div class="scenario-row">
+          <span class="scenario-label worst">Worst</span>
+          <div class="scenario-bar"><div class="scenario-fill worst" style="width:85%"></div></div>
+          <span class="scenario-value">Personal consumption expenditures contracts 2-3%</span>
+        </div>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">What to watch</div>
+        <ul class="watch-list">
+          <li>University of Michigan Consumer Sentiment (April 10 preliminary)</li>
+          <li>European Central Bank Consumer Expectations Survey and GfK German Consumer Climate (monthly)</li>
+          <li>EU gas storage weekly reports (Gas Infrastructure Europe)</li>
+          <li>NY Fed household credit delinquency data</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-line"></div>
+
+  <!-- NODE 4: GDP DOWNGRADES -->
+  <div class="node" data-node="gdp" onclick="togglePanel('gdp')">
+    <div class="node-card">
+      <div class="node-icon">&#128200;</div>
+      <div class="node-content">
+        <div class="node-label">Growth</div>
+        <div class="node-title">Growth downgrades</div>
+        <div class="node-stat">Global growth cut to 2.9%</div>
+        <div class="node-stat-secondary">Eurozone near-stagnation. Germany in third year of contraction. US recession 30-49%.</div>
+      </div>
+      <svg class="node-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+    </div>
+  </div>
+  <div class="drill-panel" id="panel-gdp">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">US recession probability (12-month)</div>
+        <table class="data-table">
+          <thead><tr><th>Source</th><th>US probability</th></tr></thead>
+          <tbody>
+            <tr><td>Goldman Sachs</td><td class="highlight">30%</td></tr>
+            <tr><td>JPMorgan</td><td class="highlight">35%</td></tr>
+            <tr><td>EY-Parthenon</td><td class="highlight">40%</td></tr>
+            <tr><td>Moody's Analytics</td><td class="highlight">~49%</td></tr>
+            <tr><td>NY Fed yield curve</td><td class="highlight">25%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Eurozone outlook</div>
+        <p class="drill-text">Germany is in its third consecutive year of stagnation or contraction. The euro area base case is now <strong>0.6-0.8% gross domestic product growth in 2026</strong> — barely above technical recession. The worst case is <strong>-0.2%</strong>, which would be the first eurozone recession since 2020. The European Central Bank faces an unusually difficult position: inflation is re-accelerating while the industrial base is contracting. In the base case, no European Central Bank cuts. In the worst case, a recession forces the European Central Bank to reverse course while headline Consumer Price Index remains above target.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Scenarios: Gross domestic product growth (2026)</div>
+        <div class="scenario-row">
+          <span class="scenario-label best">Best</span>
+          <div class="scenario-bar"><div class="scenario-fill best" style="width:30%"></div></div>
+          <span class="scenario-value">US 2.0-2.3%, EA 1.0%</span>
+        </div>
+        <div class="scenario-row">
+          <span class="scenario-label base">Base</span>
+          <div class="scenario-bar"><div class="scenario-fill base" style="width:55%"></div></div>
+          <span class="scenario-value">US 1.7-2.1%, EA 0.6%</span>
+        </div>
+        <div class="scenario-row">
+          <span class="scenario-label worst">Worst</span>
+          <div class="scenario-bar"><div class="scenario-fill worst" style="width:90%"></div></div>
+          <span class="scenario-value">US 0.5-1.0%, EA -0.2%</span>
+        </div>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">What to watch</div>
+        <ul class="watch-list">
+          <li>Monthly Purchasing Managers' Index surveys (eurozone composite below 50 = recession signal)</li>
+          <li>US payrolls trend (Feb was -92,000)</li>
+          <li>Organisation for Economic Co-operation and Development full April projections</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-line"></div>
+
+  <!-- NODE 5: CENTRAL BANK DIVERGENCE -->
+  <div class="node" data-node="cb" onclick="togglePanel('cb')">
+    <div class="node-card">
+      <div class="node-icon">&#127974;</div>
+      <div class="node-content">
+        <div class="node-label">Policy</div>
+        <div class="node-title">Central bank divergence</div>
+        <div class="node-stat">Federal Reserve holds. European Central Bank may hike.</div>
+        <div class="node-stat-secondary">The reverse of 2022. The worst scenario for monetary policy.</div>
+      </div>
+      <svg class="node-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+    </div>
+  </div>
+  <div class="drill-panel" id="panel-cb">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Current positions</div>
+        <table class="data-table">
+          <thead><tr><th>Bank</th><th>Rate</th><th>Outlook</th></tr></thead>
+          <tbody>
+            <tr><td>Federal Reserve</td><td class="highlight">3.50-3.75%</td><td>Hold through 2026. ~50% probability of a hike by December.</td></tr>
+            <tr><td>European Central Bank</td><td class="highlight">2.00%</td><td>Traders price 2-3 hikes in 2026 to 2.50-2.75%.</td></tr>
+            <tr><td>Bank of England</td><td class="highlight">3.75%</td><td>No rate cuts in 2026. Unanimous hold in March.</td></tr>
+            <tr><td>Bank of Japan</td><td class="highlight">0.75%</td><td>Normalisation continues cautiously.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">The policy dilemma</div>
+        <p class="drill-text">Central banks respond with <strong>more than 4x force</strong> to demand-driven inflation vs. supply-driven inflation (Bank for International Settlements). This supply shock suggests a measured response. But the Bank for International Settlements also warns that once inflation rises enough, it becomes a focal point for wage and price decisions. The 1970s lesson: looking through a supply shock works until it does not.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">What to watch</div>
+        <ul class="watch-list">
+          <li>Treasury Inflation-Protected Securities 10-year breakevens above 2.70% signals de-anchoring</li>
+          <li>EUR 5Y5Y inflation swaps moving above 2.5%</li>
+          <li>European Central Bank April 30 meeting</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-line"></div>
+
+  <!-- NODE 6: SECTOR SPLIT -->
+  <div class="node" data-node="sectors" onclick="togglePanel('sectors')">
+    <div class="node-card">
+      <div class="node-icon">&#128736;</div>
+      <div class="node-content">
+        <div class="node-label">Sectors</div>
+        <div class="node-title">Sector divergence</div>
+        <div class="node-stat">Defence and electric vehicles surge. Travel and retail buckle.</div>
+        <div class="node-stat-secondary">China new energy vehicle sales >50% of new cars. North Atlantic Treaty Organisation allies committed to 3.5% gross domestic product on defence by 2035.</div>
+      </div>
+      <svg class="node-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+    </div>
+  </div>
+  <div class="drill-panel" id="panel-sectors">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Winners</div>
+        <p class="drill-text"><strong>Defence</strong>: Lockheed Martin backlog $194B, Rheinmetall +36% year-on-year. Pentagon struck $500M multi-year munitions deal. <strong>Electric vehicles</strong>: US electric vehicle sales up 95% year-on-year in Feb 2026. China new energy vehicle penetration exceeded 50% of new car sales in 2025. EU battery electric vehicle market share at 19.3%. Each 1 CNY/litre gasoline increase associated with 4.67% surge in electric vehicle sales.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Losers</div>
+        <p class="drill-text"><strong>Airlines</strong>: Jet fuel at $170-190 per barrel (+75%). Estimated ticket price increase: 13-18%. Industry net profit margins at just 3.0% globally. <strong>Retail</strong>: European retail was already the most distressed sector in the Weil Distress Index (January 2026) before the conflict. The 2022 parallel: Walmart earnings per share fell 23.1%; Amazon e-commerce swung to a $2.7B net loss. The 2026 shock arrives with European households saving at record rates rather than spending. <strong>Tourism</strong>: Economies dependent on tourism face 1.5-3% gross domestic product hits from a 15% reduction in arrivals.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-line"></div>
+
+  <!-- NODE 7: TRADE CORRIDOR SHUTDOWN -->
+  <div class="node" data-node="trade" onclick="togglePanel('trade')">
+    <div class="node-card">
+      <div class="node-icon">&#127758;</div>
+      <div class="node-content">
+        <div class="node-label">Trade flows</div>
+        <div class="node-title">Dual corridor shutdown</div>
+        <div class="node-stat">Hormuz: 129 to 4 transits/day</div>
+        <div class="node-stat-secondary">First simultaneous closure of both Middle East maritime corridors in modern history</div>
+      </div>
+      <svg class="node-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+    </div>
+  </div>
+  <div class="drill-panel" id="panel-trade">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Scale of disruption</div>
+        <p class="drill-text">Hormuz normally carries <strong>20 million barrels per day</strong> of oil (~20% of global consumption), ~20% of global liquefied natural gas, 40%+ of global polyethylene exports, one-third of global fertiliser trade, and ~30% of global helium. The Red Sea has a bypass (Cape of Good Hope, +10-14 days). <strong>Hormuz has no bypass.</strong> Gulf ports are cut off, not slowed.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Qatar liquefied natural gas force majeure</div>
+        <p class="drill-text">QatarEnergy declared force majeure on March 4. Drone strikes on Ras Laffan, then subsequent Iranian strikes caused damage estimated to take <strong>years to fully repair</strong>. This removed all 77+ million tonnes/year of Qatar's liquefied natural gas from global markets. A one-year closure would cause a 15% decline in global liquefied natural gas supply (Oxford Institute for Energy Studies).</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Reshoring: a global policy response</div>
+        <p class="drill-text">The crisis has accelerated reshoring commitments across multiple regions simultaneously. <strong>US</strong>: Taiwan Semiconductor Manufacturing Company (TSMC) Arizona $165B planned for 6 fabs; 244,000 manufacturing jobs announced in 2024 (38% citing geopolitical risk). <strong>EU</strong>: The European Chips Act targets 20% of global semiconductor production by 2030; TSMC Dresden (in joint venture with Bosch, NXP, Infineon) broke ground in 2024. <strong>Japan</strong>: A second TSMC fab in Kumamoto is under construction, with state subsidies covering up to 50% of costs. But across all three blocs, the same constraint binds: <strong>2.1 million manufacturing jobs</strong> forecast unfilled by 2030, and 3-5+ years per fab before first output. Full reshoring would cost 4.5% of global gross domestic product (International Monetary Fund). The crisis reveals the depth of interdependence without resolving it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-line"></div>
+
+  <!-- NODE 8: FINANCIAL MARKETS -->
+  <div class="node" data-node="markets" onclick="togglePanel('markets')">
+    <div class="node-card">
+      <div class="node-icon">&#128201;</div>
+      <div class="node-content">
+        <div class="node-label">Markets</div>
+        <div class="node-title">Financial stress</div>
+        <div class="node-stat">CBOE Volatility Index 26-32, Euro Stoxx 50 Volatility Index (VSTOXX) elevated. Bond-equity hedge broken worldwide.</div>
+        <div class="node-stat-secondary">Gold down 15-22%. Bitcoin outperforming both gold and equities.</div>
+      </div>
+      <svg class="node-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+    </div>
+  </div>
+  <div class="drill-panel" id="panel-markets">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Broken hedges</div>
+        <p class="drill-text">US Treasuries are <strong>not behaving as a safe haven</strong>. 10-year yields rose from 4.0% to 4.37%. The traditional equity-bond hedge has weakened since 2022. 60/40 portfolios face simultaneous losses. Gold has fallen 15-22% from its all-time high of ~$5,597. Gold ETFs saw $7.9B in outflows. Bitcoin is up ~7% since February 28.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Gulf sovereign wealth fund review</div>
+        <p class="drill-text">Three Gulf states are reviewing deployment of <strong>trillions</strong> invested by sovereign wealth funds. Combined Gulf Cooperation Council sovereign wealth fund assets exceed $5 trillion, with $132B directed to US assets. Abu Dhabi Investment Authority (ADIA) has already offloaded a large block of Medline shares. Domestic demands may force liquidity-seeking sales of listed equities and US Treasuries.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Venture capital concentration</div>
+        <p class="drill-text">AI captured <strong>52.5% of all venture capital</strong> in 2025 ($192.7B). Only 823 venture funds raised capital globally (down 81% from 2022). The energy shock concentrates venture capital further into AI while redirecting some capital toward defence technology (autonomous systems venture capital +143% last year).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-line"></div>
+
+  <!-- NODE 9: EMERGING MARKET INSTABILITY -->
+  <div class="node" data-node="em" onclick="togglePanel('em')">
+    <div class="node-card">
+      <div class="node-icon">&#127759;</div>
+      <div class="node-content">
+        <div class="node-label">Contagion</div>
+        <div class="node-title">Emerging market instability</div>
+        <div class="node-stat">9 countries in debt distress, 24 at high risk</div>
+        <div class="node-stat-secondary">Pakistan, Egypt, Bangladesh most exposed. Food security threshold approaching.</div>
+      </div>
+      <svg class="node-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+    </div>
+  </div>
+  <div class="drill-panel" id="panel-em">
+    <div class="drill-inner">
+      <div class="drill-section">
+        <div class="drill-section-title">Most vulnerable</div>
+        <p class="drill-text"><strong>Pakistan</strong>: External debt $134.5B, reserves ~$21B, oil import bill surged 95.9% in 2022. <strong>Egypt</strong>: External debt $163.7B, Suez revenue down 52%, $38.5B in hot money at risk. <strong>Sri Lanka</strong>: Rebuilt reserves to ~$7B after 2022 default, but debt assumptions depend on steady growth. <strong>Bangladesh</strong>: 45-99% of liquefied natural gas imports transit Hormuz.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Food security risk</div>
+        <p class="drill-text">The Middle East and North Africa accounts for <strong>22% of global wheat and barley imports</strong>. Egypt imports ~13M tonnes of wheat annually. Research identifies a Food and Agriculture Organisation Food Price Index threshold of approximately <strong>210</strong> above which social protests become likely. Lebanon has approximately 1 month of wheat reserves. The worst food price impact arrives late 2026/early 2027.</p>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">Scenarios: Emerging markets</div>
+        <div class="scenario-row">
+          <span class="scenario-label best">Best</span>
+          <div class="scenario-bar"><div class="scenario-fill best" style="width:20%"></div></div>
+          <span class="scenario-value">No new defaults</span>
+        </div>
+        <div class="scenario-row">
+          <span class="scenario-label base">Base</span>
+          <div class="scenario-bar"><div class="scenario-fill base" style="width:50%"></div></div>
+          <span class="scenario-value">2-4 seek International Monetary Fund aid</span>
+        </div>
+        <div class="scenario-row">
+          <span class="scenario-label worst">Worst</span>
+          <div class="scenario-bar"><div class="scenario-fill worst" style="width:95%"></div></div>
+          <span class="scenario-value">Multiple crises, food instability</span>
+        </div>
+      </div>
+      <div class="drill-section">
+        <div class="drill-section-title">What to watch</div>
+        <ul class="watch-list">
+          <li>Hormuz shipping volume (single most important indicator)</li>
+          <li>Emerging market sovereign credit default swap spreads for Pakistan, Egypt, Tunisia</li>
+          <li>Food and Agriculture Organisation Food Price Index approaching the 210 threshold</li>
+          <li>Foreign exchange reserve drawdowns in Pakistan, Egypt, Sri Lanka</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="network-view">
+  <div class="network-container">
+    <svg id="network-svg" viewBox="0 0 900 580" preserveAspectRatio="xMidYMid meet"></svg>
+    <p class="network-hint">Click any node to explore. Lines show direct transmission paths.</p>
+  </div>
+  <div id="network-drill-wrap">
+    <div id="network-drill" class="network-drill-panel"></div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer class="page-footer">
+  <img src="https://raw.githubusercontent.com/aieutics-com/aieutics-com.github.io/main/aieutics_transparentbg_logo.png" alt="Aieutics" onerror="this.style.display='none'">
+  <p class="source-note">Data sourced from OECD, IMF, Goldman Sachs, ECB, BIS, UNCTAD, and named academic research. March 2026.<br>Analysis by Aieutics.</p>
+</footer>
+
+<script>
+// ── PANEL TOGGLE ──
+let activePanel = null;
+
+function togglePanel(id) {
+  const panel = document.getElementById('panel-' + id);
+  if (!panel) return;
+
+  // Close active panel if different
+  if (activePanel && activePanel !== panel) {
+    closePanel(activePanel);
+  }
+
+  if (panel.classList.contains('open')) {
+    closePanel(panel);
+  } else {
+    openPanel(panel);
+  }
+}
+
+function openPanel(panel) {
+  // Mark parent node as active
+  const nodeEl = panel.previousElementSibling;
+  if (nodeEl) {
+    // Walk up to find the node or channel-card
+    const card = findParentNode(panel);
+    if (card) card.classList.add('active');
+  }
+
+  // Measure content height before opening
+  panel.style.maxHeight = 'none';
+  const contentHeight = panel.scrollHeight;
+  panel.style.maxHeight = '0';
+  // Force reflow
+  panel.offsetHeight;
+  panel.style.maxHeight = contentHeight + 40 + 'px';
+  panel.classList.add('open');
+  activePanel = panel;
+
+  // Scroll so the parent card + panel are visible
+  setTimeout(() => {
+    const card = findParentNode(panel);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 150);
+}
+
+function closePanel(panel) {
+  panel.style.maxHeight = '0';
+  panel.classList.remove('open');
+
+  const card = findParentNode(panel);
+  if (card) card.classList.remove('active');
+
+  if (activePanel === panel) activePanel = null;
+}
+
+function findParentNode(panel) {
+  // Find the node or channel-card that controls this panel
+  const id = panel.id.replace('panel-', '');
+  const node = document.querySelector('[data-node="' + id + '"]');
+  if (node) return node;
+  const channel = document.querySelector('[data-channel="' + id.replace('ch-', '') + '"]');
+  return channel;
+}
+
+// ── SCROLL ANIMATIONS ──
+let revealCount = 0;
+function onScroll() {
+  const nodes = document.querySelectorAll('.node:not(.visible), .channel-card:not(.visible)');
+  nodes.forEach((node) => {
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight - 40) {
+      const delay = revealCount * 100;
+      revealCount++;
+      setTimeout(() => {
+        node.classList.add('visible');
+      }, delay);
+    }
+  });
+}
+
+// Initial trigger — use both DOMContentLoaded and load for reliability
+function initialReveal() {
+  revealCount = 0;
+  onScroll();
+}
+window.addEventListener('scroll', onScroll);
+document.addEventListener('DOMContentLoaded', () => {
+  buildNetwork();
+  setTimeout(initialReveal, 100);
+});
+window.addEventListener('load', () => setTimeout(initialReveal, 50));
+
+// ── CLOSE PANEL ON OUTSIDE CLICK ──
+document.addEventListener('click', (e) => {
+  if (!activePanel) return;
+  const isNode = e.target.closest('.node, .channel-card, .drill-panel');
+  if (!isNode) {
+    closePanel(activePanel);
+  }
+});
+
+// ── VIEW TOGGLE ──
+function setView(view) {
+  const cascade = document.getElementById('cascade');
+  const network = document.getElementById('network-view');
+  const btnCascade = document.getElementById('btn-cascade');
+  const btnNetwork = document.getElementById('btn-network');
+
+  if (view === 'cascade') {
+    cascade.style.display = '';
+    network.style.display = 'none';
+    btnCascade.classList.add('active');
+    btnNetwork.classList.remove('active');
+  } else {
+    cascade.style.display = 'none';
+    network.style.display = '';
+    btnCascade.classList.remove('active');
+    btnNetwork.classList.add('active');
+    if (!networkBuilt) buildNetwork();
+  }
+}
+
+// ── NETWORK DATA ──
+let networkBuilt = false;
+let activeNetNode = null;
+
+const NET_NODES = [
+  { id: 'oil',      label: 'Oil Shock',              stat: '$126 per barrel (+73%)',              icon: '⚙',  cx: 450, cy: 58  },
+  { id: 'channels', label: '5 Inflation Channels',   stat: '+1.5–4.5 percentage points Consumer Price Index across G7',    icon: '⚡', cx: 175, cy: 195 },
+  { id: 'trade',    label: 'Dual Corridor Shutdown', stat: '129 → 4 transits/day',         icon: '🌐', cx: 725, cy: 195 },
+  { id: 'consumer', label: 'Consumer Squeeze',       stat: 'US/EU/Germany at multi-yr lows', icon: '💰', cx: 85,  cy: 385 },
+  { id: 'gdp',      label: 'Growth Downgrades',      stat: 'Global growth cut to 2.9%',    icon: '📉', cx: 390, cy: 340 },
+  { id: 'cb',       label: 'Central Bank Divergence',stat: 'Federal Reserve holds. European Central Bank may hike.',     icon: '🏦', cx: 740, cy: 340 },
+  { id: 'sectors',  label: 'Sector Divergence',      stat: 'Defence & electric vehicles surge',          icon: '🔧', cx: 155, cy: 520 },
+  { id: 'em',       label: 'Emerging Market Instability', stat: '9 countries in debt distress', icon: '🌏', cx: 445, cy: 520 },
+  { id: 'markets',  label: 'Financial Stress',       stat: 'Bond-equity hedge broken',     icon: '📊', cx: 720, cy: 510 },
+];
+
+const NET_EDGES = [
+  // Cascade spine (strong)
+  { from: 'oil',      to: 'channels', w: 'strong' },
+  { from: 'oil',      to: 'trade',    w: 'strong' },
+  { from: 'channels', to: 'consumer', w: 'strong' },
+  { from: 'channels', to: 'gdp',      w: 'strong' },
+  { from: 'consumer', to: 'gdp',      w: 'strong' },
+  { from: 'gdp',      to: 'cb',       w: 'strong' },
+  { from: 'gdp',      to: 'sectors',  w: 'strong' },
+  { from: 'cb',       to: 'markets',  w: 'strong' },
+  { from: 'trade',    to: 'em',       w: 'strong' },
+  { from: 'markets',  to: 'em',       w: 'strong' },
+  // Cross-links (medium) — the non-linear connections
+  { from: 'oil',      to: 'markets',  w: 'medium' },
+  { from: 'oil',      to: 'em',       w: 'medium' },
+  { from: 'oil',      to: 'cb',       w: 'medium' },
+  { from: 'consumer', to: 'markets',  w: 'medium' },
+  { from: 'cb',       to: 'em',       w: 'medium' },
+  { from: 'gdp',      to: 'em',       w: 'medium' },
+  { from: 'markets',  to: 'consumer', w: 'medium' },
+  { from: 'trade',    to: 'markets',  w: 'medium' },
+  { from: 'sectors',  to: 'gdp',      w: 'medium' },
+];
+
+// For each node, which other nodes it connects to (for the connections display)
+const NODE_CONNECTIONS = {};
+NET_EDGES.forEach(e => {
+  if (!NODE_CONNECTIONS[e.from]) NODE_CONNECTIONS[e.from] = [];
+  if (!NODE_CONNECTIONS[e.to])   NODE_CONNECTIONS[e.to]   = [];
+  NODE_CONNECTIONS[e.from].push(e.to);
+  NODE_CONNECTIONS[e.to].push(e.from);
+});
+
+// Drill content for each network node
+// For most nodes, pull innerHTML from cascade panel.
+// For 'channels', use a custom summary.
+function getNetworkDrillContent(nodeId) {
+  if (nodeId === 'channels') {
+    return `<div class="drill-section">
+      <div class="drill-section-title">Five simultaneous transmission channels</div>
+      <p class="drill-text">Unlike 2021–2022 where energy and chip shortages were sequential, all five channels activated simultaneously, compounding through shared dependencies.</p>
+      <table class="data-table" style="margin-top:12px">
+        <thead><tr><th>Channel</th><th>Key figure</th></tr></thead>
+        <tbody>
+          <tr><td>Direct energy costs</td><td class="highlight">+1.5–4.5 percentage points Consumer Price Index across G7 within 3–9 months</td></tr>
+          <tr><td>Shipping and logistics</td><td class="highlight">Container rates +150%; 170 ships trapped</td></tr>
+          <tr><td>Semiconductor supply</td><td class="highlight">Samsung helium disruption; South Korea cut-rates –50%</td></tr>
+          <tr><td>Petrochemical to goods</td><td class="highlight">84% of Middle East polyethylene capacity locked; polymer +40%</td></tr>
+          <tr><td>Fertiliser to food</td><td class="highlight">Urea +43%. 30% of world supply offline.</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  }
+  const panel = document.getElementById('panel-' + nodeId);
+  return panel ? panel.querySelector('.drill-inner').innerHTML : '';
+}
+
+function buildNetwork() {
+  const svg = document.getElementById('network-svg');
+  const ns = 'http://www.w3.org/2000/svg';
+
+  // Defs for arrowhead
+  const defs = document.createElementNS(ns, 'defs');
+  defs.innerHTML = `
+    <marker id="arrow-med" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 z" fill="rgba(255,95,31,0.3)"/>
+    </marker>
+    <marker id="arrow-strong" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 z" fill="rgba(255,95,31,0.55)"/>
+    </marker>
+  `;
+  svg.appendChild(defs);
+
+  // Draw edges first (behind nodes)
+  NET_EDGES.forEach((edge, i) => {
+    const fromNode = NET_NODES.find(n => n.id === edge.from);
+    const toNode   = NET_NODES.find(n => n.id === edge.to);
+    const isStrong = edge.w === 'strong';
+
+    // Quadratic bezier: control point is midpoint with slight perpendicular offset
+    const mx = (fromNode.cx + toNode.cx) / 2;
+    const my = (fromNode.cy + toNode.cy) / 2;
+    const dx = toNode.cx - fromNode.cx;
+    const dy = toNode.cy - fromNode.cy;
+    const len = Math.sqrt(dx*dx + dy*dy);
+    const offset = isStrong ? 0 : 30;
+    const cpx = mx + (-dy/len) * offset;
+    const cpy = my + (dx/len) * offset;
+
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', `M${fromNode.cx},${fromNode.cy} Q${cpx},${cpy} ${toNode.cx},${toNode.cy}`);
+    path.setAttribute('stroke', '#FF5F1F');
+    path.setAttribute('stroke-width', isStrong ? '1.8' : '1.2');
+    path.setAttribute('stroke-dasharray', isStrong ? 'none' : '4 4');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('opacity', isStrong ? '0.45' : '0.25');
+    path.setAttribute('marker-end', isStrong ? 'url(#arrow-strong)' : 'url(#arrow-med)');
+    path.classList.add('net-edge');
+    path.dataset.from = edge.from;
+    path.dataset.to   = edge.to;
+    svg.appendChild(path);
+  });
+
+  // Draw nodes
+  NET_NODES.forEach(node => {
+    const g = document.createElementNS(ns, 'g');
+    g.classList.add('net-node-group');
+    g.dataset.id = node.id;
+    g.setAttribute('onclick', `networkNodeClick('${node.id}')`);
+
+    // Outer glow circle
+    const glow = document.createElementNS(ns, 'circle');
+    glow.setAttribute('cx', node.cx);
+    glow.setAttribute('cy', node.cy);
+    glow.setAttribute('r', '32');
+    glow.setAttribute('fill', 'rgba(255,95,31,0)');
+    glow.classList.add('node-glow');
+    g.appendChild(glow);
+
+    // Main circle
+    const circle = document.createElementNS(ns, 'circle');
+    circle.setAttribute('cx', node.cx);
+    circle.setAttribute('cy', node.cy);
+    circle.setAttribute('r', '26');
+    circle.setAttribute('fill', '#2a2a2a');
+    circle.setAttribute('stroke', 'rgba(255,255,255,0.1)');
+    circle.setAttribute('stroke-width', '1.5');
+    circle.classList.add('node-circle');
+    g.appendChild(circle);
+
+    // Icon
+    const iconText = document.createElementNS(ns, 'text');
+    iconText.setAttribute('x', node.cx);
+    iconText.setAttribute('y', node.cy + 7);
+    iconText.setAttribute('text-anchor', 'middle');
+    iconText.setAttribute('font-size', '20');
+    iconText.textContent = node.icon;
+    g.appendChild(iconText);
+
+    // Label (wrap long labels)
+    const labelLines = wrapLabel(node.label, 14);
+    labelLines.forEach((line, idx) => {
+      const labelText = document.createElementNS(ns, 'text');
+      const totalLines = labelLines.length;
+      const startY = node.cy + 38 + (idx - (totalLines-1)/2) * 14;
+      labelText.setAttribute('x', node.cx);
+      labelText.setAttribute('y', startY);
+      labelText.setAttribute('text-anchor', 'middle');
+      labelText.setAttribute('fill', '#e0e0e0');
+      labelText.setAttribute('font-size', '11');
+      labelText.setAttribute('font-family', 'Almarai, sans-serif');
+      labelText.textContent = line;
+      g.appendChild(labelText);
+    });
+
+    svg.appendChild(g);
+  });
+
+  networkBuilt = true;
+}
+
+function wrapLabel(text, maxChars) {
+  if (text.length <= maxChars) return [text];
+  const words = text.split(' ');
+  const lines = [];
+  let current = '';
+  words.forEach(word => {
+    if ((current + ' ' + word).trim().length <= maxChars) {
+      current = (current + ' ' + word).trim();
+    } else {
+      if (current) lines.push(current);
+      current = word;
+    }
+  });
+  if (current) lines.push(current);
+  return lines;
+}
+
+function networkNodeClick(nodeId) {
+  const node = NET_NODES.find(n => n.id === nodeId);
+  if (!node) return;
+
+  // Toggle off if already active
+  if (activeNetNode === nodeId) {
+    activeNetNode = null;
+    resetNetworkHighlight();
+    document.getElementById('network-drill').classList.remove('open');
+    return;
+  }
+
+  activeNetNode = nodeId;
+  highlightNetworkNode(nodeId);
+  showNetworkDrill(node);
+}
+
+function highlightNetworkNode(nodeId) {
+  const connectedIds = new Set(NODE_CONNECTIONS[nodeId] || []);
+  connectedIds.add(nodeId);
+
+  // Edges
+  document.querySelectorAll('.net-edge').forEach(edge => {
+    const isConnected = edge.dataset.from === nodeId || edge.dataset.to === nodeId;
+    edge.style.opacity = isConnected ? '0.8' : '0.06';
+    edge.style.strokeWidth = isConnected ? (edge.getAttribute('stroke-width') * 1.5 + '') : edge.getAttribute('stroke-width');
+  });
+
+  // Node circles
+  document.querySelectorAll('.net-node-group').forEach(g => {
+    const isConnected = connectedIds.has(g.dataset.id);
+    const circle = g.querySelector('.node-circle');
+    if (g.dataset.id === nodeId) {
+      circle.setAttribute('stroke', '#FF5F1F');
+      circle.setAttribute('stroke-width', '2.5');
+      circle.setAttribute('fill', '#3a2a1a');
+    } else if (isConnected) {
+      circle.setAttribute('stroke', 'rgba(255,95,31,0.4)');
+      circle.setAttribute('stroke-width', '1.5');
+      circle.setAttribute('fill', '#2a2a2a');
+    } else {
+      circle.setAttribute('stroke', 'rgba(255,255,255,0.04)');
+      circle.setAttribute('stroke-width', '1');
+      circle.setAttribute('fill', '#242424');
+    }
+  });
+}
+
+function resetNetworkHighlight() {
+  document.querySelectorAll('.net-edge').forEach(edge => {
+    edge.style.opacity = '';
+    edge.style.strokeWidth = '';
+  });
+  document.querySelectorAll('.net-node-group .node-circle').forEach(circle => {
+    circle.setAttribute('stroke', 'rgba(255,255,255,0.1)');
+    circle.setAttribute('stroke-width', '1.5');
+    circle.setAttribute('fill', '#2a2a2a');
+  });
+}
+
+function showNetworkDrill(node) {
+  const panel = document.getElementById('network-drill');
+
+  // Build connected node tags
+  const connected = (NODE_CONNECTIONS[node.id] || []).map(id => {
+    const n = NET_NODES.find(x => x.id === id);
+    return `<span class="connection-tag">${n.label}</span>`;
+  }).join('');
+
+  const drillContent = getNetworkDrillContent(node.id);
+
+  panel.innerHTML = `
+    <div class="network-drill-header">
+      <div class="network-drill-icon">${node.icon}</div>
+      <div>
+        <div class="network-drill-title">${node.label}</div>
+        <div class="network-drill-stat">${node.stat}</div>
+      </div>
+    </div>
+    <div class="network-connections">
+      <div class="network-connections-title">Direct connections</div>
+      <div class="connection-tags">${connected}</div>
+    </div>
+    ${drillContent}
+  `;
+  panel.classList.add('open');
+
+  // Scroll into view
+  setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+}
+</script>
+</body>
+</html>
